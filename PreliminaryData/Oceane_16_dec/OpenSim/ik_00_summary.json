@@ -1,0 +1,30 @@
+{
+  "file": "00",
+  "n_frames": 18952,
+  "step": 2,
+  "t0": 0.0,
+  "t1": 634.266667,
+  "runtime_s": 262.2,
+  "markers": [
+    "C7",
+    "LCAL",
+    "LLFC",
+    "LMT5",
+    "LACR",
+    "LTH2",
+    "LTB2",
+    "LTOE",
+    "RCAL",
+    "RLFC",
+    "RMT5",
+    "RACR",
+    "RTH2",
+    "RTB2",
+    "RTOE"
+  ],
+  "rms_mm_median": 8.83,
+  "rms_mm_p95": 14.01,
+  "max_mm_median": 17.67,
+  "max_mm_p95": 27.61,
+  "frames_rms_above_limit": 0
+}
