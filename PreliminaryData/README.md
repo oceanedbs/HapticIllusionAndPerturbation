@@ -25,8 +25,8 @@ flowchart TD
     TSV --> OS["<b>OpenSimPipeline/</b> (in progress)<br/>markers: gap fill ≤ 0.25 s, 6 Hz low-pass<br/>scale → IK 30 Hz → joint angles"]
     SEG -.-> OS
 
-    classDef online fill:#e8f0fe,stroke:#4a6fa5
-    classDef offline fill:#fff4e5,stroke:#c77700
+    classDef online fill:#9ec5fe,stroke:#1f4e8c,stroke-width:2px,color:#0b1a33
+    classDef offline fill:#ffc078,stroke:#a35200,stroke-width:2px,color:#2b1600
     class V,COM,CTRL,MOT,TSV online
     class SEG,SPD,EXC,KEEP,MET,PST,AVG,SPM,OS offline
 ```

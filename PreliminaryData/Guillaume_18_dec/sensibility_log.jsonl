@@ -1,0 +1,5 @@
+{"file": "sensibility_trial1_00.tsv", "motors_enabled": true, "nominal_seconds": 10.0, "participant_id": 128, "status": "repeated", "timestamp_utc": "2026-12-18T14:20:36.816352+00:00", "trial": 1, "vibration_seconds": 20.0}
+{"file": "sensibility_trial1_01.tsv", "motors_enabled": true, "nominal_seconds": 10.0, "participant_id": 128, "status": "repeated", "timestamp_utc": "2026-12-18T14:21:24.247513+00:00", "trial": 1, "vibration_seconds": 20.0}
+{"file": "sensibility_trial1_02.tsv", "motors_enabled": true, "nominal_seconds": 10.0, "participant_id": 128, "status": "repeated", "timestamp_utc": "2026-12-18T14:22:43.689512+00:00", "trial": 1, "vibration_seconds": 20.0}
+{"file": "sensibility_trial1_03.tsv", "motors_enabled": true, "nominal_seconds": 10.0, "participant_id": 128, "status": "repeated", "timestamp_utc": "2026-12-18T14:23:30.984436+00:00", "trial": 1, "vibration_seconds": 20.0}
+{"file": "sensibility_trial1_04.tsv", "motors_enabled": true, "nominal_seconds": 10.0, "participant_id": 128, "status": "kept", "timestamp_utc": "2026-12-18T14:24:04.616947+00:00", "trial": 1, "vibration_seconds": 20.0}

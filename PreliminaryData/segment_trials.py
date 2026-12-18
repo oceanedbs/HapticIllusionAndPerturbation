@@ -56,6 +56,8 @@ from matplotlib.colors import Normalize
 from scipy.signal import butter, filtfilt
 from scipy.stats import levene, ttest_ind
 
+from com_offline import recompute_com
+
 VEL_FS = 60.0  # Hz, uniform resampling rate for velocity (~Vicon stream rate)
 VEL_FC = 10.0  # Hz, low-pass cut-off applied to COM before differentiation
 MAX_SPEED_CMS = 60.0  # trials whose peak COM speed exceeds this are excluded from the plots
@@ -64,8 +66,22 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_SESSION = "Alexis_17_dec"
 # sessions where the vibration condition was recorded first (file 00)
 VIBRATION_FIRST_SESSIONS = {"Apolline_16_dec", "Oceane_16_dec"}
+# sessions with another file numbering (see their readme.txt):
+# {session: (no-vibration file, vibration file, {condition: files}, follow-up files,
+#            extra conditions {file: (folder name, label, colour)})}
+# Extra conditions are segmented like the others (trials, summary, block plots)
+# but left out of the two-condition comparison figures and statistics.
+CUSTOM_SESSIONS = {
+    # 18_dec: 02 = without vibration, 07 = with vibration, 08 = follow-up of 07,
+    # 09 = thigh vibration (6 blocks of 10 trials); the other files are discarded
+    "Guillaume_18_dec": ("02", "07", {"02": ["02"], "07": ["07", "08"]}, {"08"},
+                         {"09": ("thigh_vibration", "Thigh vibration", "tab:green")}),
+}
+# sessions whose COM is recomputed offline from the markers (com_offline.py):
+# an occluded model marker (LTHI) corrupts the online COM there
+RECOMPUTE_COM_SESSIONS = {"Guillaume_18_dec"}
 
-FOLLOWUP_FILES = {"02"}
+FOLLOWUP_FILES = {"02"}  # reset by configure()
 DEFAULT_BLOCK_TRIALS = 20
 
 # set by configure(); the order of CONDITIONS is the row order of the figures
@@ -74,14 +90,19 @@ CONDITIONS = {}       # {condition code (= first data file): folder name}
 CONDITION_LABEL = {}  # {condition code: label}
 COND_COLOR = {}       # {condition code: colour} (orange = no vibration, blue = vibration)
 CONDITION_FILES = {}  # {condition code: data files in chronological order}
+EXTRA_CONDITIONS = {}  # {condition code: folder name}, not in the comparisons
 
 
 def configure(data_dir):
     """Session paths and condition <-> data file mapping."""
-    global DATA_DIR, OUT_DIR
+    global DATA_DIR, OUT_DIR, FOLLOWUP_FILES
     DATA_DIR = Path(data_dir).resolve()
     OUT_DIR = DATA_DIR / "Segmented_trial"
-    if DATA_DIR.name in VIBRATION_FIRST_SESSIONS:
+    FOLLOWUP_FILES = {"02"}
+    extra = {}
+    if DATA_DIR.name in CUSTOM_SESSIONS:
+        no_vib, vib, files, FOLLOWUP_FILES, extra = CUSTOM_SESSIONS[DATA_DIR.name]
+    elif DATA_DIR.name in VIBRATION_FIRST_SESSIONS:
         no_vib, vib = "01", "00"
         files = {"01": ["01"], "00": ["00"]}
     else:
@@ -94,6 +115,12 @@ def configure(data_dir):
         CONDITION_LABEL[code] = label
         COND_COLOR[code] = color
         CONDITION_FILES[code] = files[code]
+    EXTRA_CONDITIONS.clear()
+    for code, (name, label, color) in extra.items():
+        EXTRA_CONDITIONS[code] = name
+        CONDITION_LABEL[code] = label
+        COND_COLOR[code] = color
+        CONDITION_FILES[code] = [code]
 
 # global block layout of the session timeline, filled in main():
 # {global block: {"start": seq of trial 0, "n": trials, "label", "force_mode", "followup"}}
@@ -818,7 +845,7 @@ def save_forward_backward_block_plots(all_trials):
 
 def main():
     all_trials = {}
-    for cond, name in CONDITIONS.items():
+    for cond, name in {**CONDITIONS, **EXTRA_CONDITIONS}.items():
         cdir = OUT_DIR / f"cond{cond}_{name}"
         trial_dir = cdir / "trials"
         ind_dir = cdir / "com_plots" / "individual_trials"
@@ -833,6 +860,9 @@ def main():
                 print(f"{cond}: {data_file.name} not found, skipped")
                 continue
             data = pd.read_csv(data_file, sep="\t", low_memory=False)
+            if DATA_DIR.name in RECOMPUTE_COM_SESSIONS:
+                for line in recompute_com(data, DATA_DIR / f"experiment_config_{file_id}.json"):
+                    print(f"{file_id}: COM recomputed offline, {line}")
             n_fixed = fix_marker_dropouts(data)
             print(f"{file_id}: {n_fixed} frames with all markers occluded -> COM interpolated")
             layout = file_layout(file_id, data, load_block_config(file_id), block_offset, seq_offset)
@@ -897,6 +927,7 @@ def main():
         n_inv = sum(not t["valid"] for t in trials)
         print(f"{cond} ({name}): {len(trials)} trials segmented, {n_inv} invalid -> {cdir}")
 
+    all_trials = {c: all_trials[c] for c in CONDITIONS}  # extra conditions: no comparison
     save_comparison_plot(all_trials, ylim_for([t for trs in all_trials.values() for t in trs]))
     print(f"Comparison figure -> {OUT_DIR / 'comparison_blocks_com.png'}")
     # same speed axes for both conditions

@@ -32,6 +32,8 @@ PreliminaryData/*/ViconData/
 *.sup
 *.mp
 *.vsk
+# EMG recordings (exported as <session>/<Participant>/<YYYY-MM-DD>/Trial_*)
+PreliminaryData/*/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 # Raw streamed experiment data
 PreliminaryData/*/*.tsv
 # Per-trial segmented data and per-trial plots
