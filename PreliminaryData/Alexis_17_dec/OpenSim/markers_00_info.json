@@ -1,0 +1,43 @@
+{
+  "session": "Alexis_17_dec",
+  "file": "00",
+  "source": "tsv",
+  "first_frame": 998995,
+  "n_frames": 37889,
+  "n_frames_dropped": 0,
+  "n_missing_samples": 9924,
+  "n_filled_samples": 2097,
+  "missing_after_fill_pct": {
+    "LASI": 3.54,
+    "LTH2": 2.98,
+    "RPSI": 14.14
+  },
+  "markers": [
+    "C7",
+    "CLAV",
+    "LLMAL",
+    "LASI",
+    "LCAL",
+    "LLFC",
+    "LMMAL",
+    "LMT5",
+    "LPSI",
+    "LACR",
+    "LTH2",
+    "LTB2",
+    "LTOE",
+    "RLMAL",
+    "RASI",
+    "RCAL",
+    "RLFC",
+    "RMMAL",
+    "RMT5",
+    "RPSI",
+    "RACR",
+    "RTH2",
+    "RTB2",
+    "RTOE",
+    "T10"
+  ],
+  "marker_preset": "full"
+}

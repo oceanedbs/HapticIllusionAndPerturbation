@@ -1,0 +1,377 @@
+{
+  "session": "Alexis_17_dec",
+  "mass_kg": 65.0,
+  "height_m": 1.75,
+  "marker_preset": "full",
+  "static_time": [
+    25.3,
+    27.283333
+  ],
+  "measurements": {
+    "pelvis": [
+      [
+        "RASI",
+        "LASI"
+      ],
+      [
+        "RPSI",
+        "LPSI"
+      ],
+      [
+        "RASI",
+        "RPSI"
+      ],
+      [
+        "LASI",
+        "LPSI"
+      ]
+    ],
+    "femur_r": [
+      [
+        "RASI",
+        "RLFC"
+      ],
+      [
+        "RPSI",
+        "RLFC"
+      ]
+    ],
+    "femur_l": [
+      [
+        "LASI",
+        "LLFC"
+      ],
+      [
+        "LPSI",
+        "LLFC"
+      ]
+    ],
+    "tibia_r": [
+      [
+        "RLFC",
+        "RLMAL"
+      ]
+    ],
+    "tibia_l": [
+      [
+        "LLFC",
+        "LLMAL"
+      ]
+    ],
+    "foot_r": [
+      [
+        "RCAL",
+        "RTOE"
+      ],
+      [
+        "RCAL",
+        "RMT5"
+      ]
+    ],
+    "foot_l": [
+      [
+        "LCAL",
+        "LTOE"
+      ],
+      [
+        "LCAL",
+        "LMT5"
+      ]
+    ],
+    "torso": [
+      [
+        "RACR",
+        "RASI"
+      ],
+      [
+        "LACR",
+        "LASI"
+      ],
+      [
+        "C7",
+        "RPSI"
+      ],
+      [
+        "C7",
+        "LPSI"
+      ]
+    ]
+  },
+  "locked_coordinates": [
+    "arm_flex_r",
+    "arm_add_r",
+    "arm_rot_r",
+    "elbow_flex_r",
+    "pro_sup_r",
+    "wrist_flex_r",
+    "wrist_dev_r",
+    "arm_flex_l",
+    "arm_add_l",
+    "arm_rot_l",
+    "elbow_flex_l",
+    "pro_sup_l",
+    "wrist_flex_l",
+    "wrist_dev_l",
+    "mtp_angle_r",
+    "mtp_angle_l"
+  ],
+  "scale_factors": {
+    "ground": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "pelvis": [
+      1.144,
+      1.144,
+      1.144
+    ],
+    "femur_r": [
+      0.937,
+      0.937,
+      0.937
+    ],
+    "tibia_r": [
+      1.047,
+      1.047,
+      1.047
+    ],
+    "patella_r": [
+      0.937,
+      0.937,
+      0.937
+    ],
+    "talus_r": [
+      1.039,
+      1.039,
+      1.039
+    ],
+    "calcn_r": [
+      1.039,
+      1.039,
+      1.039
+    ],
+    "toes_r": [
+      1.039,
+      1.039,
+      1.039
+    ],
+    "femur_l": [
+      0.971,
+      0.971,
+      0.971
+    ],
+    "tibia_l": [
+      1.08,
+      1.08,
+      1.08
+    ],
+    "patella_l": [
+      0.971,
+      0.971,
+      0.971
+    ],
+    "talus_l": [
+      1.011,
+      1.011,
+      1.011
+    ],
+    "calcn_l": [
+      1.011,
+      1.011,
+      1.011
+    ],
+    "toes_l": [
+      1.011,
+      1.011,
+      1.011
+    ],
+    "torso": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "humerus_r": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "ulna_r": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "radius_r": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "hand_r": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "humerus_l": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "ulna_l": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "radius_l": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "hand_l": [
+      0.988,
+      0.988,
+      0.988
+    ],
+    "ground_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "pelvis_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "femur_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "tibia_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "patella_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "talus_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "calcn_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "toes_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "femur_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "tibia_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "patella_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "talus_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "calcn_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "toes_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "torso_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "humerus_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "ulna_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "radius_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "hand_r_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "humerus_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "ulna_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "radius_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "hand_l_offset": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "marker_moved_by_placer_mm": {
+    "RACR": 60.5,
+    "LACR": 48.4,
+    "C7": 18.3,
+    "CLAV": 54.5,
+    "RASI": 27.9,
+    "LASI": 28.5,
+    "RPSI": 22.9,
+    "LPSI": 10.2,
+    "RTH2": 223.1,
+    "RLFC": 19.3,
+    "RTB2": 157.8,
+    "RLMAL": 35.0,
+    "RMMAL": 22.7,
+    "RCAL": 17.3,
+    "RTOE": 10.6,
+    "RMT5": 37.5,
+    "LTH2": 272.5,
+    "LLFC": 28.5,
+    "LTB2": 177.0,
+    "LLMAL": 27.2,
+    "LMMAL": 25.0,
+    "LCAL": 15.6,
+    "LTOE": 9.2,
+    "LMT5": 25.8,
+    "T10": 42.1
+  }
+}

@@ -1,0 +1,131 @@
+% Technical architecture diagram, inspired by Figure 3 of the protocol PDF.
+% Build: pdflatex technical.tex && pdftocairo -svg technical.pdf tmp.svg && mv tmp.svg ../public/images/technical.svg
+% (write to tmp then mv: the Slidev dev server can cache a half-written SVG as empty)
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+
+\definecolor{acqF}{HTML}{D6EEF8}\definecolor{acqD}{HTML}{1F7FB0}
+\definecolor{rtF}{HTML}{DCDCFB}\definecolor{rtD}{HTML}{2E2EB8}
+\definecolor{mcF}{HTML}{DDF7DD}\definecolor{mcD}{HTML}{2E9A2E}
+\definecolor{ptF}{HTML}{FBE0E3}\definecolor{ptD}{HTML}{B8202E}
+\definecolor{arF}{HTML}{FDE6CF}\definecolor{arD}{HTML}{D2691E}
+\definecolor{flF}{HTML}{F8DDE8}\definecolor{flD}{HTML}{A0225A}
+\definecolor{grey}{HTML}{555555}
+
+\tikzset{
+  box/.style 2 args={draw=#2, fill=#1, line width=0.9pt, rounded corners=3pt,
+    align=center, minimum width=3.0cm, minimum height=1.15cm, font=\small},
+  sub/.style={font=\scriptsize\color{grey}},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, align=center},
+  arr/.style={-{Stealth[length=2.6mm]}, line width=1.1pt},
+  group/.style={draw=grey, dashed, rounded corners=6pt, inner sep=9pt},
+  gtitle/.style={font=\small\bfseries, text=grey},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=1.1cm and 1.25cm]
+
+% ---------------- Real-time control (top row, left)
+\node[box={mcF}{mcD}] (mc) at (0,0) {\textbf{Motor controller}\\[-1pt]\textcolor{grey}{\scriptsize EtherCAT slave + I/O}};
+\node[box={rtF}{rtD}, right=2.0cm of mc] (linux) {\textbf{Linux PC}\\[-1pt]\textcolor{grey}{\scriptsize real-time control}\\[-2pt]\textcolor{grey}{\scriptsize EtherCAT master}};
+
+% ---------------- Perturbation system (bottom band, upper row)
+\node[box={ptF}{ptD}, anchor=west] (motor) at ($(mc.west)+(0,-3.4)$) {\textbf{Perturbation motor}};
+\node[box={ptF}{ptD}, right=of motor] (pulley) {\textbf{Motorized pulley}\\[-1pt]\textcolor{grey}{\scriptsize $\vec P = k\,m\,|v_{CoM}|\,\vec e_p$}};
+
+% ---------------- Vibration system (bottom band, lower row)
+\node[box={arF}{arD}, below=1.5cm of motor] (ard) {\textbf{Arduino}\\[-1pt]\textcolor{grey}{\scriptsize GIGA R1 / UNO R4}\\[-2pt]\textcolor{grey}{\scriptsize vibration command}};
+\node[box={flF}{flD}, right=of ard] (rc) {\textbf{RC low-pass filter}\\[-1pt]\textcolor{grey}{\scriptsize 1.5\,k$\Omega$, 334\,nF}};
+\node[box={arF}{arD}, right=of rc] (amp) {\textbf{Hi-Fi amplifier}\\[-1pt]\textcolor{grey}{\scriptsize CS-PA1MK, 2$\times$50\,W}};
+\node[box={flF}{flD}, minimum width=2.2cm, above right=0.12cm and 1.2cm of amp.east, anchor=south west] (vl) {\textbf{VP408}\\[-1pt]\textcolor{grey}{\scriptsize left}};
+\node[box={flF}{flD}, minimum width=2.2cm, below right=0.12cm and 1.2cm of amp.east, anchor=north west] (vr) {\textbf{VP408}\\[-1pt]\textcolor{grey}{\scriptsize right}};
+
+% ---------------- Participant: side-view figure facing the pulley (left)
+% origin (feet) placed so that the belt is level with the pulley
+\coordinate (feet) at ($(vl.east |- motor.center)+(2.2,-2.12)$);
+\begin{scope}[shift={(feet)}, line cap=round, line join=round, line width=2.2pt, draw=black!80]
+  % force plate under the feet
+  \draw[line width=0.9pt, draw=acqD, fill=acqF] (-0.8,-0.14) rectangle (0.7,-0.03);
+  % back leg (lighter) and front leg
+  \draw[black!45] (0.10,0.12) -- (0.12,1.05) -- (0.08,2.0);
+  \draw[black!45] (0.10,0.12) -- (-0.30,0.0);
+  \draw (0.0,0.15) -- (0.02,1.08) -- (0.05,2.0);
+  \draw (0.0,0.15) -- (-0.42,0.0);
+  % torso, arm, head
+  \draw (0.05,2.0) -- (0.0,3.05);
+  \draw (0.0,2.95) -- (-0.12,2.45) -- (-0.38,2.25);
+  \draw[fill=white] (-0.04,3.42) circle (0.29);
+  % belt at CoM level
+  \draw[line width=1pt, draw=ptD, fill=ptF, rounded corners=1pt] (-0.2,2.04) rectangle (0.25,2.2);
+  % EMG electrodes: VL (front thigh), BF (back thigh), TA (front shank), GM (calf)
+  \foreach \ex/\ey in {-0.07/1.55, 0.13/1.5, -0.07/0.7, 0.12/0.8}
+    \draw[line width=0.6pt, draw=acqD, fill=acqD!60] (\ex-0.05,\ey-0.09) rectangle (\ex+0.05,\ey+0.09);
+  % reflective motion-capture markers
+  \foreach \p in {(0.25,3.42), (0.1,2.95), (0.14,1.95), (0.1,1.08), (0.1,0.2)}
+    \draw[line width=0.6pt, draw=white, fill=black!35] \p circle (0.065);
+  \coordinate (beltfront) at (-0.2,2.12);
+  \coordinate (ankle) at (-0.06,0.2);
+  \coordinate (headmk) at (0.31,3.42);
+  \coordinate (calfemg) at (0.17,0.8);
+  \coordinate (plate) at (0.7,-0.085);
+\end{scope}
+\node[font=\small\bfseries, anchor=south] (part) at ($(feet)+(-0.04,3.78)$) {Participant};
+
+% ---------------- Data acquisition: sensors beside the participant, PC above them
+\coordinate (scol) at ($(feet)+(3.4,0)$);
+\node[box={acqF}{acqD}] (vicon) at ($(scol)+(0,3.3)$) {\textbf{Vicon}\\[-1pt]\textcolor{grey}{\scriptsize motion capture}};
+\node[box={acqF}{acqD}] (emg)   at ($(scol)+(0,1.45)$) {\textbf{EMG}\\[-1pt]\textcolor{grey}{\scriptsize TA, GM, BF, VL}};
+\node[box={acqF}{acqD}] (fp)    at ($(scol)+(0,-0.35)$) {\textbf{Force plate}\\[-1pt]\textcolor{grey}{\scriptsize Kistler 9281CA}};
+\node[box={white}{black}] (acq) at (scol |- linux) {\textbf{Acquisition PC}\\[-1pt]\textcolor{grey}{\scriptsize online CoM estimate}};
+
+% ---------------- Arrows: acquisition -> control
+\coordinate (sbus) at ($(vicon.east)+(0.55,0)$);
+\draw[acqD, line width=1.1pt] (fp.east) -| (sbus);
+\draw[acqD, line width=1.1pt] (emg.east) -- (emg.east -| sbus);
+\draw[arr, acqD] (vicon.east) -| (sbus) |- (acq.east);
+\draw[arr, rtD] (acq) -- node[lbl, above=2pt] {UDP} node[lbl, below=2pt] {Ethernet} (linux);
+\draw[arr, rtD] (linux) -- node[lbl, above=2pt] {EtherCAT} (mc);
+
+% sensors -> where they are on the participant
+\tikzset{place/.style={-{Stealth[length=2mm]}, acqD, line width=0.8pt, dashed}}
+\draw[place] (vicon.west) -- node[lbl, above=1pt, text=acqD] {markers} (headmk);
+\draw[place] (emg.west) -- node[lbl, above=1pt, text=acqD] {electrodes} (calfemg);
+\draw[place] (fp.west) -- node[lbl, below=1pt, text=acqD] {under the feet} (plate);
+
+% controller -> both branches, through a channel left of the bottom band
+\coordinate (bus) at ($(motor.west)+(-0.7,0)$);
+\draw[ptD, line width=1.1pt] (mc.south) |- ($(mc.south)+(0,-1.0)$) -| node[lbl, pos=0.25, above=1pt] {motor power + trigger I/O} (bus);
+\draw[arr, ptD] (bus) -- (motor.west);
+\draw[arr, arD] (bus) |- node[lbl, pos=0.25, left=1pt] {trigger} (ard.west);
+\draw[arr, ptD] (motor) -- node[lbl, above=2pt] {drive} (pulley);
+\draw[arr, ptD] (pulley.east) -- node[lbl, pos=0.45, above=1pt] {pulling cable $\rightarrow$ belt at CoM} (beltfront);
+
+\draw[arr, arD] (ard) -- node[lbl, above=2pt] {DAC} (rc);
+\draw[arr, arD] (rc) -- node[lbl, above=2pt] {RCA} (amp);
+\draw[arr, flD] (amp.east) -- ++(0.5,0) |- node[lbl, pos=0.75, above=1pt] {L} (vl.west);
+\draw[arr, flD] (amp.east) -- ++(0.5,0) |- node[lbl, pos=0.75, below=1pt] {R} (vr.west);
+
+% straps: both vibrators merge, then to the ankles (Achilles tendons)
+\coordinate (merge) at ($(vl.east)+(0.7,0)$);
+\draw[flD, line width=1.1pt] (vl.east) -- (merge);
+\draw[flD, line width=1.1pt] (vr.east) -| (merge);
+\draw[arr, flD] (merge) |- (ankle);
+\node[lbl, text=flD, anchor=north, align=center, fill=none] at ($(feet)+(-0.5,-0.3)$) {straps on\\Achilles tendons};
+
+% ---------------- Group frames
+\begin{scope}[on background layer]
+  \node[group, fit=(vicon)(fp)(acq)] (gacq) {};
+  \node[gtitle, anchor=south] at (gacq.north) {Data acquisition};
+  \node[group, fit=(linux)(mc)] (grt) {};
+  \node[gtitle, anchor=south] at (grt.north) {Real-time control};
+  \node[group, fit=(motor)(pulley)] (gpt) {};
+  \node[gtitle, anchor=south] at (gpt.north) {Perturbation system};
+  \node[group, fit=(ard)(rc)(amp)(vl)(vr)] (gvb) {};
+  \node[gtitle, anchor=north] at (gvb.south) {Vibration system};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

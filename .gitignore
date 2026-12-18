@@ -1,0 +1,45 @@
+# ---- Python / tooling ----
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# ---- Presentation build artefacts ----
+node_modules/
+Presentation/dist/
+.vite/
+
+# ---- Scratch folders ----
+_temp/
+
+# ---- Media (videos too large for git) ----
+*.mp4
+*.MP4
+*.mov
+
+# ---- Raw experimental data (not pushed) ----
+# Vicon captures and session files
+PreliminaryData/*/Vicon/
+PreliminaryData/*/ViconData/
+*.c3d
+*.enf
+*.x1d
+*.x2d
+*.xcp
+*.system
+*.history
+*.sup
+*.mp
+*.vsk
+# Raw streamed experiment data
+PreliminaryData/*/*.tsv
+# Per-trial segmented data and per-trial plots
+PreliminaryData/**/trials/
+PreliminaryData/**/com_plots/
+# Obsolete outputs
+PreliminaryData/**/_old*/
+# OpenSim motion/marker data (model + setup files are kept)
+*.trc
+*.mot
+*.sto

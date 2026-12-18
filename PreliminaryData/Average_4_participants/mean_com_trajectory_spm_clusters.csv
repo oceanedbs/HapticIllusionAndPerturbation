@@ -1,0 +1,3 @@
+block,block_label,force_mode,start_pct,end_pct,direction,t_peak,t_crit,p_cluster,n_without,n_with
+2,Block 2,regular,1.0,12.0,with < without,-4.140266060897321,2.756015333255129,0.030141734776863327,80,80
+2,Block 2,regular,23.0,100.0,with < without,-6.183359957149751,2.756015333255129,1.7504886429264843e-11,80,80
