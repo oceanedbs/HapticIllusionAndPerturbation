@@ -3,6 +3,37 @@
 State on 18 Dec 2026. Each step below gives the script that does it and the
 values it uses. Paths are relative to `PreliminaryData/`.
 
+## Overview
+
+```mermaid
+flowchart TD
+    V["Vicon markers<br/>(~60 Hz, irregular)"] --> COM["Online COM model<br/>com_computation.py<br/><b>unfiltered</b>"]
+    COM --> TSV[("experiment_data_XX.tsv<br/>com.*, task events, motor_force")]
+    COM -. "copy: 5-sample moving avg<br/>→ velocity" .-> CTRL["Controller<br/>→ force command"]
+    CTRL -. "Butterworth 2nd order, 40 Hz, causal" .-> MOT["Motor perturbation"]
+    MOT -.-> TSV
+
+    TSV --> SEG["<b>segment_trials.py</b><br/>dropout interpolation (&gt;50 % occluded)<br/>cut: movement_started → validation<br/>centre at onset, mirror leftward trials"]
+    SEG --> SPD["COM speed<br/>resample 60 Hz → Butterworth 10 Hz zero-lag<br/>→ gradient"]
+    SPD --> EXC{"valid trial and<br/>peak speed ≤ 60 cm/s?"}
+    EXC -- no --> KEEP["kept in CSV, flagged,<br/>excluded from figures/stats"]
+    EXC -- yes --> MET["Per-trial metrics<br/>trials_summary.csv"]
+    MET --> PST["Per participant<br/>block stats: Welch + Levene"]
+    MET --> AVG["<b>average_4_participants.py</b><br/>participant mean → group mean<br/>paths on 101 normalised points"]
+    AVG --> SPM["<b>spm_com_trajectory.py</b><br/>SPM1D t-test on y(t)<br/>exploratory"]
+
+    TSV --> OS["<b>OpenSimPipeline/</b> (in progress)<br/>markers: gap fill ≤ 0.25 s, 6 Hz low-pass<br/>scale → IK 30 Hz → joint angles"]
+    SEG -.-> OS
+
+    classDef online fill:#e8f0fe,stroke:#4a6fa5
+    classDef offline fill:#fff4e5,stroke:#c77700
+    class V,COM,CTRL,MOT,TSV online
+    class SEG,SPD,EXC,KEEP,MET,PST,AVG,SPM,OS offline
+```
+
+Blue boxes run online, during the experiment. Orange boxes are offline
+analysis. Dotted arrows show the signal path used only to drive the motor.
+
 ## 1. Sessions and conditions
 
 | Session | Participant | `experiment_data_00` | `experiment_data_01` | `experiment_data_02` |
@@ -34,9 +65,17 @@ These come from the `CodeExpe/NewWholeBodyExp` submodule.
   recalibration.
 * **Stream rate:** irregular, Δt = 13–19 ms (about 60 Hz). The control loop
   runs at 200 Hz.
-* **Motor force command:** low-pass filtered online with a causal
-  2nd-order Butterworth at **40 Hz** (`force_filter.py`). Motor velocity uses
-  a 5-sample moving average before differentiation.
+* **The recorded COM is not filtered.** `com.*` and `com_approx.*` are saved
+  unfiltered. Online filtering is used only to compute the perturbation:
+  1. A copy of `com_approx` is smoothed with a **5-sample moving average**
+     and then differentiated (`position_filter.py`). The results are logged
+     as `motor_filtered_position.*` and `motor_velocity.*`.
+  2. The controller computes the force from that velocity.
+  3. The force command is low-passed with a causal 2nd-order Butterworth at
+     **40 Hz** (`force_filter.py`). The result is logged as `motor_force`;
+     the unfiltered value is `raw_motor_force`.
+
+  All COM filtering used in the analysis is done offline (section 3).
 
 ## 3. Trial segmentation: `segment_trials.py <session>`
 
@@ -44,6 +83,14 @@ These come from the `CodeExpe/NewWholeBodyExp` submodule.
 * **Marker dropouts:** a frame is bad when more than 50 % of the markers are
   occluded. On bad frames the COM is linearly interpolated, and the raw value
   is kept in `com_raw.*`.
+
+```mermaid
+flowchart LR
+    S(["movement_started<br/><b>trial start</b>"]) --> R(["fruit_reached_valid /<br/>fruit_reached_invalid<br/>(movement_time ends)"])
+    R --> E1(["fruit_eaten / level_up<br/><b>end → valid</b>"])
+    R --> E2(["fruit_not_counted<br/><b>end → invalid</b>"])
+    S -. "trial_restarted_after_recalibration" .-> X(["trial discarded"])
+```
 
 **Trial boundaries**, from the task events in the TSV
 * **Start:** `movement_started`.
