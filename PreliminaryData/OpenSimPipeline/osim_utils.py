@@ -6,6 +6,7 @@ All marker arrays are (n_frames, n_markers, 3) in metres, lab (Vicon) frame,
 on a uniform Vicon frame-number grid. NaN = marker not visible.
 """
 
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -34,12 +35,33 @@ def streamed_marker_names(columns):
                    if c.startswith(pre) and c.endswith(".x_m")})
 
 
+FRAME_OUTLIER = 15  # frames (0.25 s) away from the timestamp clock = glitch
+
+
+def clean_frame_numbers(data):
+    """Vicon frame number of each TSV row, with glitches removed.
+
+    When Nexus starts/stops a recording the stream briefly reports frame 1 (or
+    a few frames out of order). The frame counter otherwise follows the PC
+    clock: frame - 60 * marker_timestamp is constant up to slow drift. Rows
+    further than FRAME_OUTLIER frames from its rolling median are glitches.
+    Returns (frame numbers with glitches = NaN, frame numbers predicted from
+    the clock for every row)."""
+    fn = pd.to_numeric(data["vicon_markers.frame_number"], errors="coerce").to_numpy(float)
+    ts = pd.to_numeric(data["marker_timestamp"], errors="coerce").to_numpy(float)
+    resid = pd.Series(fn - cfg.VICON_RATE * ts)
+    ref = resid.rolling(601, center=True, min_periods=1).median().to_numpy()
+    pred = ref + cfg.VICON_RATE * ts
+    clean = np.where(np.abs(fn - pred) <= FRAME_OUTLIER, fn, np.nan)
+    return clean, pred
+
+
 def markers_from_tsv(data):
     """Streamed markers of one experiment file on a uniform frame grid.
     Returns frames (Vicon frame numbers), vicon labels, array (n, m, 3)."""
     pre = f"vicon_markers.{cfg.VICON_SUBJECT}."
     names = [n for n in streamed_marker_names(data.columns) if n in cfg.MARKER_MAP]
-    fn = data["vicon_markers.frame_number"].to_numpy()
+    fn, _ = clean_frame_numbers(data)
     ok = np.isfinite(fn)
     fn = fn[ok].astype(np.int64)
     # the stream can repeat a frame (two TSV rows) or skip one: keep the last
@@ -72,20 +94,16 @@ def markers_from_c3d(path):
     import opensim as osim
     adapter = osim.C3DFileAdapter()
     adapter.setLocationForForceExpression(osim.C3DFileAdapter.ForceLocation_CenterOfPressure)
-    tables = adapter.read(str(path))
-    mk = tables["markers"]
+    mk = adapter.getMarkersTable(adapter.read(str(path)))
     labels = list(mk.getColumnLabels())
     units = mk.getTableMetaDataAsString("Units") if mk.hasTableMetaDataKey("Units") else "mm"
     scale = 0.001 if units.strip().lower() == "mm" else 1.0
     n = mk.getNumRows()
+    table = mk.flatten()     # keep references: SWIG temporaries are freed
+    matrix = table.getMatrix()  # before to_numpy() reads them (segfault)
+    flat = np.array(matrix.to_numpy()).reshape(n, len(labels), 3)  # x,y,z per marker
     keep = [i for i, l in enumerate(labels) if l in cfg.MARKER_MAP]
-    xyz = np.full((n, len(keep), 3), np.nan)
-    for j, i in enumerate(keep):
-        col = mk.getDependentColumnAtIndex(i)
-        for r in range(n):
-            v = col[r]
-            xyz[r, j] = (v[0], v[1], v[2])
-    xyz *= scale
+    xyz = flat[:, keep, :] * scale
     xyz[np.abs(xyz).sum(axis=2) == 0] = np.nan  # Vicon writes 0,0,0 for gaps
     return np.arange(n), [labels[i] for i in keep], xyz
 
@@ -109,8 +127,10 @@ def match_c3d_to_stream(c3d_xyz, c3d_names, frames, names, xyz):
         return None, np.inf, 0
     ia = [c3d_names.index(n) for n in common]
     ib = [names.index(n) for n in common]
-    a = np.nanmean(c3d_xyz[:, ia, 2], axis=1)
-    b = np.nanmean(xyz[:, ib, 2], axis=1)
+    with warnings.catch_warnings():  # frames with no visible marker
+        warnings.simplefilter("ignore", RuntimeWarning)
+        a = np.nanmean(c3d_xyz[:, ia, 2], axis=1)
+        b = np.nanmean(xyz[:, ib, 2], axis=1)
     a = np.nan_to_num(a - np.nanmean(a))
     b = np.nan_to_num(b - np.nanmean(b))
     nfft = 1 << int(np.ceil(np.log2(len(a) + len(b))))
@@ -255,7 +275,7 @@ def marker_preset(model_names):
 
 def quiet_opensim():
     import opensim as osim
-    osim.Logger.setLevelString("warn")
+    osim.Logger.setLevelString("error")  # missing .vtp meshes only matter for display
     try:
         osim.ModelVisualizer.addDirToGeometrySearchPaths(str(cfg.GEOMETRY_DIR))
     except Exception:

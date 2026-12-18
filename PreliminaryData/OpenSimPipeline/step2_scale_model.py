@@ -74,8 +74,10 @@ def finalize_model(osim, path, preset):
     cs = model.getCoordinateSet()
     if preset == "full":
         for name in cfg.UNLOCK_COORDS_FULL:
+            # kept clamped to its range: unclamped it spins freely (poorly
+            # observable from the foot markers)
             cs.get(name).set_locked(False)
-            cs.get(name).set_clamped(False)
+            cs.get(name).set_clamped(True)
     model.finalizeConnections()
     model.printToXML(str(path))
 

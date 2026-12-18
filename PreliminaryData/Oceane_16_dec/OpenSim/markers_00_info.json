@@ -1,0 +1,29 @@
+{
+  "session": "Oceane_16_dec",
+  "file": "00",
+  "source": "tsv",
+  "first_frame": 37177,
+  "n_frames": 38058,
+  "n_frames_dropped": 154,
+  "n_missing_samples": 2773,
+  "n_filled_samples": 463,
+  "missing_after_fill_pct": {},
+  "markers": [
+    "C7",
+    "LCAL",
+    "LLFC",
+    "LMT5",
+    "LACR",
+    "LTH2",
+    "LTB2",
+    "LTOE",
+    "RCAL",
+    "RLFC",
+    "RMT5",
+    "RACR",
+    "RTH2",
+    "RTB2",
+    "RTOE"
+  ],
+  "marker_preset": "reduced"
+}

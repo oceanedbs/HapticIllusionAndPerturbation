@@ -1,0 +1,34 @@
+{
+  "session": "Apolline_16_dec",
+  "file": "00",
+  "source": "tsv",
+  "first_frame": 207676,
+  "n_frames": 38214,
+  "n_frames_dropped": 459,
+  "n_missing_samples": 8961,
+  "n_filled_samples": 2015,
+  "missing_after_fill_pct": {
+    "LLFC": 0.03,
+    "RACR": 0.08,
+    "RTH2": 0.03,
+    "RTB2": 0.03
+  },
+  "markers": [
+    "C7",
+    "LCAL",
+    "LLFC",
+    "LMT5",
+    "LACR",
+    "LTH2",
+    "LTB2",
+    "LTOE",
+    "RCAL",
+    "RLFC",
+    "RMT5",
+    "RACR",
+    "RTH2",
+    "RTB2",
+    "RTOE"
+  ],
+  "marker_preset": "reduced"
+}

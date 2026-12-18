@@ -153,7 +153,7 @@ IK_WEIGHTS = {
 # placer, but still moved onto the data.
 PLACER_IGNORE = {"RTH2", "LTH2", "RTB2", "LTB2"}
 IK_ACCURACY = 1e-5
-IK_STEP = 1  # run IK on every n-th frame (1 = 60 Hz, 3 = 20 Hz as in WholeBodySim)
+IK_STEP = 2  # run IK on every n-th frame (1 = 60 Hz, 2 = 30 Hz, 3 = 20 Hz as in WholeBodySim)
 
 # --------------------------------------------------------------------------
 # Joint analysis
