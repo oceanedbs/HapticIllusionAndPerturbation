@@ -11,5 +11,8 @@
     "@slidev/cli": "latest",
     "@slidev/theme-default": "latest",
     "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.66.1"
   }
 }
